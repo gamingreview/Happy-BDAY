@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+  }
+
+  /* ---------- PAGE 1 ---------- */
+  #page1 {
+    height: 100vh;
+    text-align: center;
+    background-image: url("https://img.freepik.com/premium-photo/birthday-card-with-happy-birthday-it_750792-31839.jpg");
+    background-size: cover;
+    background-position: center;
+    padding-top: 120px;
+  }
+
+  #page1 h1 {
+    font-size: 80px;
+    color: blue;
+  }
+
+  #page1 button {
+    font-size: 28px;
+    padding: 18px 36px;
+    cursor: pointer;
+  }
+
+  /* ---------- PAGE 2 ---------- */
+  #page2 {
+    display: none;
+    background: black;
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* CONTAINER THAT SHAKES */
+  #scene {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* SMOOTH SCREEN SHAKE */
+  .shake {
+    animation: shake 0.15s ease-in-out;
+  }
+
+  @keyframes shake {
+    0%   { transform: translate(0, 0); }
+    25%  { transform: translate(4px, -4px); }
+    50%  { transform: translate(-4px, 4px); }
+    75%  { transform: translate(4px, 4px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  /* BIG CENTER TEXT */
+  #birthdayText {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 110px;
+    font-weight: bold;
+    color: gold;
+    text-shadow:
+      0 0 20px red,
+      0 0 40px orange,
+      0 0 60px yellow;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  /* Firework spark */
+  .spark {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  /* Balloon */
+  .balloon {
+    position: absolute;
+    bottom: -120px;
+    font-size: 60px;
+    animation: floatUp linear;
+    pointer-events: none;
+  }
+
+  @keyframes floatUp {
+    from { transform: translateY(0); }
+    to { transform: translateY(-130vh); }
+  }
+</style>
+
+<script>
+  let fireworksStarted = false;
+  let scene;
+
+  function startShow() {
+    document.getElementById("page1").style.display = "none";
+    document.getElementById("page2").style.display = "block";
+
+    if (!fireworksStarted) {
+      scene = document.getElementById("scene");
+      startFireworks();
+      fireworksStarted = true;
+    }
+  }
+
+  function shakeScreen() {
+    scene.classList.add("shake");
+    setTimeout(() => scene.classList.remove("shake"), 150);
+  }
+
+  function explode(x, y) {
+    shakeScreen();
+
+    for (let i = 0; i < 80; i++) {
+      const spark = document.createElement("div");
+      spark.className = "spark";
+      spark.style.left = x + "px";
+      spark.style.top = y + "px";
+      spark.style.backgroundColor =
+        `hsl(${Math.random() * 360}, 100%, 50%)`;
+
+      const angle = Math.random() * Math.PI * 2;
+      const distance = Math.random() * 220 + 40;
+
+      scene.appendChild(spark);
+
+      spark.animate(
+        [
+          { transform: "translate(0,0)", opacity: 1 },
+          {
+            transform: `translate(${Math.cos(angle) * distance}px,
+                                   ${Math.sin(angle) * distance}px)`,
+            opacity: 0
+          }
+        ],
+        { duration: 900, easing: "ease-out" }
+      );
+
+      setTimeout(() => spark.remove(), 900);
+    }
+  }
+
+  function startFireworks() {
+    setInterval(() => {
+      explode(
+        Math.random() * window.innerWidth,
+        Math.random() * window.innerHeight * 0.6
+      );
+    }, 700);
+
+    setInterval(() => {
+      const balloon = document.createElement("div");
+      balloon.className = "balloon";
+      balloon.innerHTML = "🎈";
+      balloon.style.left = Math.random() * window.innerWidth + "px";
+      balloon.style.animationDuration =
+        (Math.random() * 4 + 6) + "s";
+
+      scene.appendChild(balloon);
+      setTimeout(() => balloon.remove(), 10000);
+    }, 700);
+  }
+
+  document.addEventListener("click", (e) => {
+    if (fireworksStarted) {
+      explode(e.clientX, e.clientY);
+    }
+  });
+</script>
+</head>
+
+<body>
+
+<!-- PAGE 1 -->
+<div id="page1">
+  <h1>Happy Birthday! 🎂</h1>
+  <button onclick="startShow()">🎆 Start the Show 🎆</button>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2">
+  <div id="scene"></div>
+  <div id="birthdayText">HAPPY BIRTHDAY!</div>
+</div>
+
+</body>
+</html>
